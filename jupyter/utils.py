@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
+import matplotlib.pyplot as plt
 import numpy as np
 import sympy as sp
-import matplotlib.pyplot as plt
+from IPython.display import Math, display
 from matplotlib import rc
 from matplotlib.animation import FuncAnimation
-from IPython.display import Math, display
-from sympy import lambdify
 from scipy.signal import find_peaks
+from sympy import lambdify
+
 
 def set_preferences():
     """
@@ -14,40 +15,41 @@ def set_preferences():
     This function sets various preferences for matplotlib plots, such as font family, figure size, label size, grid lines, and legend style.
     Returns:
         None
-    """    
-    rc('font',**{'family':'serif','serif':['Times']})
-    rc('text', usetex=True)
+    """
+    rc("font", **{"family": "serif", "serif": ["Times"]})
+    rc("text", usetex=True)
 
-    plt.rcParams['axes.facecolor'] = 'whitesmoke'
-    plt.rcParams['figure.dpi'] = 200
-    plt.rcParams['figure.figsize'] = (4,2)
+    plt.rcParams["axes.facecolor"] = "whitesmoke"
+    plt.rcParams["figure.dpi"] = 200
+    plt.rcParams["figure.figsize"] = (4, 2)
 
-    plt.rcParams['axes.labelsize'] = 12
-    plt.rcParams['xtick.labelsize'] = 9
-    plt.rcParams['ytick.labelsize'] = 9
-    plt.rcParams['legend.fontsize'] = 12
-    plt.rcParams['font.size'] = 10
+    plt.rcParams["axes.labelsize"] = 12
+    plt.rcParams["xtick.labelsize"] = 9
+    plt.rcParams["ytick.labelsize"] = 9
+    plt.rcParams["legend.fontsize"] = 12
+    plt.rcParams["font.size"] = 10
 
-    plt.rcParams['axes.linewidth'] =  0.5
-    plt.rcParams['grid.linewidth'] =  0.5
-    plt.rcParams['lines.linewidth'] =  0.5
-    plt.rcParams['lines.markersize'] =  2
-                    
+    plt.rcParams["axes.linewidth"] = 0.5
+    plt.rcParams["grid.linewidth"] = 0.5
+    plt.rcParams["lines.linewidth"] = 0.5
+    plt.rcParams["lines.markersize"] = 2
+
     # Grid lines
-    plt.rcParams['axes.grid'] =   False
-    plt.rcParams['axes.axisbelow'] =  False
-    plt.rcParams['grid.linestyle'] =  'dashed'
-    plt.rcParams['grid.color'] =   'k'
-    plt.rcParams['grid.alpha'] =   0.25
-    plt.rcParams['grid.linewidth'] =   0.5
+    plt.rcParams["axes.grid"] = False
+    plt.rcParams["axes.axisbelow"] = False
+    plt.rcParams["grid.linestyle"] = "dashed"
+    plt.rcParams["grid.color"] = "k"
+    plt.rcParams["grid.alpha"] = 0.25
+    plt.rcParams["grid.linewidth"] = 0.5
 
     # Legend
-    plt.rcParams['legend.frameon'] =   False
-    plt.rcParams['legend.framealpha'] =   0.25
-    plt.rcParams['legend.fancybox'] =   False
-    plt.rcParams['legend.numpoints'] =   1
+    plt.rcParams["legend.frameon"] = False
+    plt.rcParams["legend.framealpha"] = 0.25
+    plt.rcParams["legend.fancybox"] = False
+    plt.rcParams["legend.numpoints"] = 1
 
     return None
+
 
 def symdisp(expr, var, unit=" "):
     """
@@ -57,7 +59,7 @@ def symdisp(expr, var, unit=" "):
     :param var: sympy variable, function, expression.
     :param unit: string indicating unit of var [string]
     """
-    display(Math(expr + sp.latex(var) + "\;" + "\mathrm{"+unit+"}"))
+    display(Math(expr + sp.latex(var) + "\;" + "\mathrm{" + unit + "}"))
 
 
 # função para arredondamento de floats em expressões simbólicas
@@ -74,7 +76,19 @@ def round_expr(expr, numDig):
 
 
 # Função para plot de funções do sympy
-def symplot(t, F, interval, funLabel, xlabel=" tempo [s]", ylabel="", figsize=None, xfactor=None, yfactor=None, returnAxis=False):
+def symplot(
+    t,
+    F,
+    interval,
+    funLabel,
+    xlabel=" tempo [s]",
+    ylabel="",
+    figsize=None,
+    xfactor=None,
+    yfactor=None,
+    returnAxis=False,
+    fig=None,
+):
     """
     Plot sympy expressions.
 
@@ -99,7 +113,7 @@ def symplot(t, F, interval, funLabel, xlabel=" tempo [s]", ylabel="", figsize=No
     yfactor : float, optional
         Factor to scale the y-axis. Default is None.
 
-    Returns 
+    Returns
     -------
     matplotlib.figure.Figure
         Figure object.
@@ -110,25 +124,40 @@ def symplot(t, F, interval, funLabel, xlabel=" tempo [s]", ylabel="", figsize=No
     if yfactor is None:
         yfactor = 1
 
-    if figsize is None:
-        fig = plt.figure()
+    if fig is None:
+        if figsize is None:
+            fig = plt.figure()
+        else:
+            fig = plt.figure(figsize=figsize)
     else:
-        fig = plt.figure(figsize=figsize)
+        fig = fig
+
     if type(F) == list:
         if type(yfactor) == list:
             for indLabel, f in enumerate(F):
-                plotFunc(t, f, interval, funLabel[indLabel], xlabel, ylabel, xfactor, yfactor[indLabel])
+                plotFunc(
+                    t,
+                    f,
+                    interval,
+                    funLabel[indLabel],
+                    xlabel,
+                    ylabel,
+                    xfactor,
+                    yfactor[indLabel],
+                )
         else:
             for indLabel, f in enumerate(F):
-                plotFunc(t, f, interval, funLabel[indLabel], xlabel, ylabel, xfactor, yfactor)
+                plotFunc(
+                    t, f, interval, funLabel[indLabel], xlabel, ylabel, xfactor, yfactor
+                )
     else:
         plotFunc(t, F, interval, funLabel, xlabel, ylabel, xfactor, yfactor)
 
     ax = plt.gca()
 
     plt.grid()
-    #plt.close()
-    
+    # plt.close()
+
     if returnAxis:
         return fig, ax
     else:
@@ -158,28 +187,29 @@ def plotFunc(t, F, interval, funLabel, xlabel, ylabel, xfactor, yfactor):
         The factor by which to scale the x-axis values.
     yfactor : float
         The factor by which to scale the y-axis values.
-    
+
     Returns
     -------
     None
 
-    """    
+    """
     func = lambdify(
         t, F, modules=["numpy", {"Heaviside": lambda t: np.heaviside(t, 0)}]
     )
     f_num = func(interval)
 
     # make sure discontinuities are not plotted
-    f_diff = np.abs(np.diff(f_num))   
+    f_diff = np.abs(np.diff(f_num))
     f_diff = np.concatenate((f_diff, [0]))
-    peaks, _ = find_peaks(f_diff, width=[0,2],height=0) 
+    peaks, _ = find_peaks(f_diff, width=[0, 2], height=0)
     f_num[peaks] = np.nan
-   
-    plt.plot(interval/xfactor, f_num/yfactor, label=funLabel)
+
+    plt.plot(interval / xfactor, f_num / yfactor, label=funLabel)
     plt.legend()
-    plt.xlim([min(interval/xfactor), max(interval/xfactor)])
-    plt.xlabel(f'${xlabel}$')
+    plt.xlim([min(interval / xfactor), max(interval / xfactor)])
+    plt.xlabel(f"${xlabel}$")
     plt.ylabel(ylabel)
+
 
 def genGIF(x, y, figName, xlabel=[], ylabel=[], fram=200, inter=20):
     """
@@ -218,7 +248,7 @@ def genGIF(x, y, figName, xlabel=[], ylabel=[], fram=200, inter=20):
         return (line,)
 
     def animate(i):
-        line.set_data(x[:indx[i]], y[:indx[i]])
+        line.set_data(x[: indx[i]], y[: indx[i]])
         return (line,)
 
     anim = FuncAnimation(
@@ -232,6 +262,7 @@ def genGIF(x, y, figName, xlabel=[], ylabel=[], fram=200, inter=20):
 
     anim.save(figName, dpi=200, writer="imagemagick")
     plt.close()
+
 
 def genConvGIF(
     x,
@@ -325,7 +356,7 @@ def genConvGIF(
         line2.set_data(figx.get_axes()[0].lines[0].get_data())
 
         if plotConv:
-            line3.set_data(totalTime[:ind[i]], y_num[:ind[i]])
+            line3.set_data(totalTime[: ind[i]], y_num[: ind[i]])
 
         plt.close(figx)
         return line2, line3
